@@ -1,63 +1,39 @@
 package com.example.demo.controller;
-
-import com.example.demo.dao.MySQLDAO;
 import com.example.demo.model.Tour;
-import org.springframework.beans.factory.annotation.Autowired;
+import com.example.demo.model.BookingStatus;
+import com.example.demo.service.CatalogService;
+import jakarta.validation.Valid;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
+import org.springframework.web.bind.WebDataBinder;
 import org.springframework.web.bind.annotation.*;
-
-import java.util.List;
-
-@Controller
-@RequestMapping("/tours")
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+@Controller @RequestMapping("/tours")
 public class TourController {
-
-    @Autowired
-    private MySQLDAO tousService;
-
-    // Відображення всіх турів
-    @GetMapping
-    public String displayAllTours(Model model) {
-        List<Tour> tours = tousService.displayAllTours();
-        model.addAttribute("tours", tours);
-        return "tours"; // Назва HTML-шаблону
-    }
-
-    // Додавання туру
-    @PostMapping("/add")
-    public String addTour(@RequestParam String name, @RequestParam double price,
-                          @RequestParam String startDate, @RequestParam String endDate,
-                          @RequestParam int resortId, Model model) {
-        tousService.addTour(name, price, startDate, endDate, resortId);
-        model.addAttribute("message", "Тур успішно додано!");
-        return "redirect:/tours";
-    }
-
-    // Оновлення туру
-    @PostMapping("/update")
-    public String updateTour(@RequestParam int id, @RequestParam String name,
-                             @RequestParam double price, @RequestParam String startDate,
-                             @RequestParam String endDate, @RequestParam int resortId,
-                             Model model) {
-        tousService.updateTour(id, name, price, startDate, endDate, resortId);
-        model.addAttribute("message", "Тур успішно оновлено!");
-        return "redirect:/tours";
-    }
-
-    // Видалення туру
-    @PostMapping("/delete")
-    public String deleteTour(@RequestParam int id, Model model) {
-        tousService.deleteTour(id);
-        model.addAttribute("message", "Тур успішно видалено!");
-        return "redirect:/tours";
-    }
-
-    // Пошук турів
-    @PostMapping("/search")
-    public String searchTours(@RequestParam String keyword, Model model) {
-        List<Tour> tours = tousService.searchTours(keyword);
-        model.addAttribute("tours", tours);
-        return "tours";
-    }
+ private final CatalogService service;
+ public TourController(CatalogService service) { this.service=service; }
+ @InitBinder("tourForm") void bind(WebDataBinder binder) { binder.setAllowedFields("id","name","price","startDate","endDate","resortId"); }
+ private String page(Model model, Tour form, String keyword) {
+  model.addAttribute("tourForm",form);
+  model.addAttribute("tours",service.listTours(keyword));
+  model.addAttribute("keyword",keyword==null?"":keyword);
+  model.addAttribute("resortOptions",service.listResorts(""));
+  return "tours";
+ }
+ @GetMapping({"","/search"}) public String list(@RequestParam(defaultValue="") String keyword, @RequestParam(required=false) Integer edit, Model model) {
+  return page(model,edit==null?new Tour():service.getTour(edit),keyword);
+ }
+ @PostMapping("/add") public String add(@Valid @ModelAttribute("tourForm") Tour value, BindingResult errors, Model model, RedirectAttributes redirect) {
+  value.setId(0);
+  if(errors.hasErrors()) return page(model,value,"");
+  service.addTour(value); redirect.addFlashAttribute("message","Запис додано"); return "redirect:/tours";
+ }
+ @PostMapping("/update") public String update(@Valid @ModelAttribute("tourForm") Tour value, BindingResult errors, Model model, RedirectAttributes redirect) {
+  if(errors.hasErrors()) return page(model,value,"");
+  service.updateTour(value); redirect.addFlashAttribute("message","Запис оновлено"); return "redirect:/tours";
+ }
+ @PostMapping("/delete") public String delete(@RequestParam int id, RedirectAttributes redirect) {
+  service.deleteTour(id); redirect.addFlashAttribute("message","Запис видалено"); return "redirect:/tours";
+ }
 }

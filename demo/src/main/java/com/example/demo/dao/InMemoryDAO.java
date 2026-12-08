@@ -1,176 +1,36 @@
 package com.example.demo.dao;
-
 import com.example.demo.model.*;
+import java.util.*;
+import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Repository;
-
-import java.util.ArrayList;
-import java.util.List;
-
-@Repository
+@Repository @Profile("memory")
 public class InMemoryDAO implements IMyDAO {
-
-    private List<Resort> resorts = new ArrayList<>();
-    private List<Service> services = new ArrayList<>();
-    private List<Tour> tours = new ArrayList<>();
-    private List<Booking> bookings = new ArrayList<>();
-
-    // ===== Resorts =====
-    @Override
-    public void addResort(String name, String location, String type, double rating) {
-        int newId = resorts.size() + 1;
-        resorts.add(new Resort(newId, name, location, type, rating));
-    }
-
-    @Override
-    public void updateResort(int resortId, String name, String location, String type, double rating) {
-        for (Resort resort : resorts) {
-            if (resort.getId() == resortId) {
-                resort.setName(name);
-                resort.setLocation(location);
-                resort.setType(type);
-                resort.setRating(rating);
-            }
-        }
-    }
-
-    @Override
-    public void deleteResort(int resortId) {
-        resorts.removeIf(resort -> resort.getId() == resortId);
-    }
-
-    @Override
-    public List<Resort> searchResorts(String keyword) {
-        List<Resort> result = new ArrayList<>();
-        for (Resort resort : resorts) {
-            if (resort.getName().contains(keyword)) {
-                result.add(resort);
-            }
-        }
-        return result;
-    }
-
-    @Override
-    public List<Resort> displayAllResorts() {
-        return new ArrayList<>(resorts);
-    }
-
-    // ===== Services =====
-    @Override
-    public void addService(String name, String description, int resortId) {
-        int newId = services.size() + 1;
-        services.add(new Service(newId, name, description, resortId));
-    }
-
-    @Override
-    public void updateService(int serviceId, String name, String description, int resortId) {
-        for (Service service : services) {
-            if (service.getId() == serviceId) {
-                service.setName(name);
-                service.setDescription(description);
-                service.setResortId(resortId);
-            }
-        }
-    }
-
-    @Override
-    public void deleteService(int serviceId) {
-        services.removeIf(service -> service.getId() == serviceId);
-    }
-
-    @Override
-    public List<Service> searchServices(String keyword) {
-        List<Service> result = new ArrayList<>();
-        for (Service service : services) {
-            if (service.getName().contains(keyword)) {
-                result.add(service);
-            }
-        }
-        return result;
-    }
-
-    @Override
-    public List<Service> displayAllServices() {
-        return new ArrayList<>(services);
-    }
-
-    // ===== Tours =====
-    @Override
-    public void addTour(String name, double price, String startDate, String endDate, int resortId) {
-        int newId = tours.size() + 1;
-        tours.add(new Tour(newId, name, price, startDate, endDate, resortId));
-    }
-
-    @Override
-    public void updateTour(int tourId, String name, double price, String startDate, String endDate, int resortId) {
-        for (Tour tour : tours) {
-            if (tour.getId() == tourId) {
-                tour.setName(name);
-                tour.setPrice(price);
-                tour.setStartDate(startDate);
-                tour.setEndDate(endDate);
-                tour.setResortId(resortId);
-            }
-        }
-    }
-
-    @Override
-    public void deleteTour(int tourId) {
-        tours.removeIf(tour -> tour.getId() == tourId);
-    }
-
-    @Override
-    public List<Tour> searchTours(String keyword) {
-        List<Tour> result = new ArrayList<>();
-        for (Tour tour : tours) {
-            if (tour.getName().contains(keyword)) {
-                result.add(tour);
-            }
-        }
-        return result;
-    }
-
-    @Override
-    public List<Tour> displayAllTours() {
-        return new ArrayList<>(tours);
-    }
-
-    // ===== Bookings =====
-    @Override
-    public void addBooking(String touristName, String contactInfo, int tourId, String status) {
-        int newId = bookings.size() + 1;
-        bookings.add(new Booking(newId, touristName, contactInfo, tourId, status));
-    }
-
-    @Override
-    public void updateBooking(int bookingId, String touristName, String contactInfo, int tourId, String status) {
-        for (Booking booking : bookings) {
-            if (booking.getId() == bookingId) {
-                booking.setTouristName(touristName);
-                booking.setContactInfo(contactInfo);
-                booking.setTourId(tourId);
-                booking.setStatus(status);
-            }
-        }
-    }
-
-    @Override
-    public void deleteBooking(int bookingId) {
-        bookings.removeIf(booking -> booking.getId() == bookingId);
-    }
-
-    @Override
-    public List<Booking> searchBookings(String keyword) {
-        List<Booking> result = new ArrayList<>();
-        for (Booking booking : bookings) {
-            if (booking.getTouristName().contains(keyword)) {
-                result.add(booking);
-            }
-        }
-        return result;
-    }
-
-    @Override
-    public List<Booking> displayAllBookings() {
-        return new ArrayList<>(bookings);
-    }
+ private final Map<Integer,Resort> resorts=new LinkedHashMap<>();
+ private int nextResortId=1;
+ public synchronized List<Resort> findResorts(String keyword) { return resorts.values().stream().filter(v->v.getName().toLowerCase(Locale.ROOT).contains(keyword.toLowerCase(Locale.ROOT))).map(Resort::new).toList(); }
+ public synchronized Optional<Resort> findResort(int id) { return Optional.ofNullable(resorts.get(id)).map(Resort::new); }
+ public synchronized void addResort(Resort value) { Resort copy=new Resort(value); copy.setId(nextResortId++); resorts.put(copy.getId(),copy); }
+ public synchronized boolean updateResort(Resort value) { if(!resorts.containsKey(value.getId())) return false; resorts.put(value.getId(),new Resort(value)); return true; }
+ public synchronized boolean deleteResort(int id) { return resorts.remove(id)!=null; }
+ private final Map<Integer,Service> services=new LinkedHashMap<>();
+ private int nextServiceId=1;
+ public synchronized List<Service> findServices(String keyword) { return services.values().stream().filter(v->v.getName().toLowerCase(Locale.ROOT).contains(keyword.toLowerCase(Locale.ROOT))).map(Service::new).toList(); }
+ public synchronized Optional<Service> findService(int id) { return Optional.ofNullable(services.get(id)).map(Service::new); }
+ public synchronized void addService(Service value) { Service copy=new Service(value); copy.setId(nextServiceId++); services.put(copy.getId(),copy); }
+ public synchronized boolean updateService(Service value) { if(!services.containsKey(value.getId())) return false; services.put(value.getId(),new Service(value)); return true; }
+ public synchronized boolean deleteService(int id) { return services.remove(id)!=null; }
+ private final Map<Integer,Tour> tours=new LinkedHashMap<>();
+ private int nextTourId=1;
+ public synchronized List<Tour> findTours(String keyword) { return tours.values().stream().filter(v->v.getName().toLowerCase(Locale.ROOT).contains(keyword.toLowerCase(Locale.ROOT))).map(Tour::new).toList(); }
+ public synchronized Optional<Tour> findTour(int id) { return Optional.ofNullable(tours.get(id)).map(Tour::new); }
+ public synchronized void addTour(Tour value) { Tour copy=new Tour(value); copy.setId(nextTourId++); tours.put(copy.getId(),copy); }
+ public synchronized boolean updateTour(Tour value) { if(!tours.containsKey(value.getId())) return false; tours.put(value.getId(),new Tour(value)); return true; }
+ public synchronized boolean deleteTour(int id) { return tours.remove(id)!=null; }
+ private final Map<Integer,Booking> bookings=new LinkedHashMap<>();
+ private int nextBookingId=1;
+ public synchronized List<Booking> findBookings(String keyword) { return bookings.values().stream().filter(v->v.getTouristName().toLowerCase(Locale.ROOT).contains(keyword.toLowerCase(Locale.ROOT))).map(Booking::new).toList(); }
+ public synchronized Optional<Booking> findBooking(int id) { return Optional.ofNullable(bookings.get(id)).map(Booking::new); }
+ public synchronized void addBooking(Booking value) { Booking copy=new Booking(value); copy.setId(nextBookingId++); bookings.put(copy.getId(),copy); }
+ public synchronized boolean updateBooking(Booking value) { if(!bookings.containsKey(value.getId())) return false; bookings.put(value.getId(),new Booking(value)); return true; }
+ public synchronized boolean deleteBooking(int id) { return bookings.remove(id)!=null; }
 }

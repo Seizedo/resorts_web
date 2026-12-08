@@ -1,0 +1,42 @@
+name: resorts-web
+services:
+  db:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: resorts
+      MYSQL_USER: resorts
+      MYSQL_PASSWORD: ${DB_PASSWORD:?Run setup.ps1 first}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?Run setup.ps1 first}
+    volumes:
+      - resorts-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "MYSQL_PWD=$$MYSQL_PASSWORD mysql -h 127.0.0.1 -u $$MYSQL_USER -D resorts -e 'SELECT 1' >/dev/null 2>&1"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 25s
+    restart: unless-stopped
+  app:
+    build: .
+    image: resorts-web:fixed
+    environment:
+      DB_URL: jdbc:mysql://db:3306/resorts?connectionTimeZone=UTC&characterEncoding=UTF-8
+      DB_USER: resorts
+      DB_PASSWORD: ${DB_PASSWORD:?Run setup.ps1 first}
+      APP_ADMIN_USER: ${APP_ADMIN_USER:-admin}
+      APP_ADMIN_PASSWORD: ${APP_ADMIN_PASSWORD:?Run setup.ps1 first}
+    ports:
+      - "127.0.0.1:8088:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8080/actuator/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 15
+      start_period: 30s
+    restart: unless-stopped
+volumes:
+  resorts-data:
+

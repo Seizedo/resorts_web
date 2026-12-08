@@ -1,61 +1,39 @@
 package com.example.demo.controller;
-
-import com.example.demo.dao.MySQLDAO;
 import com.example.demo.model.Resort;
-import org.springframework.beans.factory.annotation.Autowired;
+import com.example.demo.model.BookingStatus;
+import com.example.demo.service.CatalogService;
+import jakarta.validation.Valid;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
+import org.springframework.web.bind.WebDataBinder;
 import org.springframework.web.bind.annotation.*;
-
-import java.util.List;
-
-@Controller
-@RequestMapping("/resorts")
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+@Controller @RequestMapping("/resorts")
 public class ResortController {
-
-    @Autowired
-    private MySQLDAO mySQLDAO; // DAO для роботи з курортами
-
-    // Відображення всіх курортів
-    @GetMapping
-    public String displayAllResorts(Model model) {
-        List<Resort> resorts = mySQLDAO.displayAllResorts();
-        model.addAttribute("resorts", resorts);
-        return "resorts"; // Назва HTML-шаблону
-    }
-
-    // Додавання курорту
-    @PostMapping("/add")
-    public String addResort(@RequestParam String name, @RequestParam String location,
-                            @RequestParam String type, @RequestParam double rating, Model model) {
-        mySQLDAO.addResort(name, location, type, rating);
-        model.addAttribute("message", "Курорт успішно додано!");
-        return "redirect:/resorts"; // Перенаправлення на сторінку курортів
-    }
-
-    // Оновлення курорту
-    @PostMapping("/update")
-    public String updateResort(@RequestParam int id, @RequestParam String name,
-                               @RequestParam String location, @RequestParam String type,
-                               @RequestParam double rating, Model model) {
-        mySQLDAO.updateResort(id, name, location, type, rating);
-        model.addAttribute("message", "Курорт успішно оновлено!");
-        return "redirect:/resorts"; // Перенаправлення на сторінку курортів
-    }
-
-    // Видалення курорту
-    @PostMapping("/delete")
-    public String deleteResort(@RequestParam int id, Model model) {
-        mySQLDAO.deleteResort(id);
-        model.addAttribute("message", "Курорт успішно видалено!");
-        return "redirect:/resorts"; // Перенаправлення на сторінку курортів
-    }
-
-    // Пошук курортів
-    @PostMapping("/search")
-    public String searchResorts(@RequestParam String keyword, Model model) {
-        List<Resort> resorts = mySQLDAO.searchResorts(keyword);
-        model.addAttribute("resorts", resorts);
-        return "resorts"; // Назва HTML-шаблону
-    }
+ private final CatalogService service;
+ public ResortController(CatalogService service) { this.service=service; }
+ @InitBinder("resortForm") void bind(WebDataBinder binder) { binder.setAllowedFields("id","name","location","type","rating"); }
+ private String page(Model model, Resort form, String keyword) {
+  model.addAttribute("resortForm",form);
+  model.addAttribute("resorts",service.listResorts(keyword));
+  model.addAttribute("keyword",keyword==null?"":keyword);
+  
+  return "resorts";
+ }
+ @GetMapping({"","/search"}) public String list(@RequestParam(defaultValue="") String keyword, @RequestParam(required=false) Integer edit, Model model) {
+  return page(model,edit==null?new Resort():service.getResort(edit),keyword);
+ }
+ @PostMapping("/add") public String add(@Valid @ModelAttribute("resortForm") Resort value, BindingResult errors, Model model, RedirectAttributes redirect) {
+  value.setId(0);
+  if(errors.hasErrors()) return page(model,value,"");
+  service.addResort(value); redirect.addFlashAttribute("message","Запис додано"); return "redirect:/resorts";
+ }
+ @PostMapping("/update") public String update(@Valid @ModelAttribute("resortForm") Resort value, BindingResult errors, Model model, RedirectAttributes redirect) {
+  if(errors.hasErrors()) return page(model,value,"");
+  service.updateResort(value); redirect.addFlashAttribute("message","Запис оновлено"); return "redirect:/resorts";
+ }
+ @PostMapping("/delete") public String delete(@RequestParam int id, RedirectAttributes redirect) {
+  service.deleteResort(id); redirect.addFlashAttribute("message","Запис видалено"); return "redirect:/resorts";
+ }
 }

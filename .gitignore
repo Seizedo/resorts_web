@@ -1,0 +1,7 @@
+demo/target/
+.env
+LOCAL-ACCESS.txt
+.idea/
+*.iml
+verification.json
+/resorts-backup*.sql

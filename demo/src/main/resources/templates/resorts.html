@@ -1,105 +1,18 @@
-<!DOCTYPE html>
-<html lang="uk" xmlns:th="http://www.thymeleaf.org">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Управління Курортами</title>
-  <style>
-    body { font-family: Arial, sans-serif; margin: 20px; }
-    nav { margin-bottom: 20px; }
-    nav a { padding: 10px 15px; text-decoration: none; color: black; border: 1px solid #ddd; margin-right: 5px; }
-    nav a:hover { background-color: #f0f0f0; }
-    form { margin-bottom: 20px; }
-    input, button { padding: 5px; margin: 5px 0; }
-    table { border-collapse: collapse; width: 100%; margin-top: 20px; }
-    th, td { border: 1px solid #ddd; padding: 8px; }
-    th { background-color: #f2f2f2; }
-  </style>
-</head>
-<body>
+<!doctype html><html lang="uk" xmlns:th="http://www.thymeleaf.org"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Курорти · Resorts</title><link rel="stylesheet" th:href="@{/css/app.css}"></head><body>
+<header th:replace="~{fragments :: header}"></header><main><h1>Курорти</h1>
+<p class="notice" role="status" th:if="${message}" th:text="${message}"></p>
+<section><h2 th:text="${resortForm.id == 0 ? 'Додати курорт' : 'Редагувати курорт'}"></h2>
+<form method="post" th:action="${resortForm.id == 0} ? @{/resorts/add} : @{/resorts/update}" th:object="${resortForm}">
+<input type="hidden" th:field="*{id}">
+<ul class="field-error" th:if="${#fields.hasGlobalErrors()}"><li th:each="error : ${#fields.globalErrors()}" th:text="${error}"></li></ul>
 
-<!-- Навігаційне меню -->
-<nav>
-  <a href="/resorts">Курорти</a>
-  <a href="/hotels">Готелі</a>
-  <a href="/activities">Активності</a>
-</nav>
-
-<h1>Управління Курортами</h1>
-
-<!-- Форма додавання курорту -->
-<h2>Додати Курорт</h2>
-<form method="POST" action="/resorts/add">
-  <label for="resortName">Назва:</label>
-  <input type="text" id="resortName" name="name" required>
-  <label for="resortLocation">Місце:</label>
-  <input type="text" id="resortLocation" name="location" required>
-  <label for="resortType">Тип:</label>
-  <input type="text" id="resortType" name="type" required>
-  <label for="resortRating">Рейтинг:</label>
-  <input type="number" step="0.1" id="resortRating" name="rating" required>
-  <button type="submit">Додати</button>
-</form>
-
-<!-- Форма для оновлення курорту -->
-<h2>Оновити Курорт</h2>
-<form method="POST" action="/resorts/update">
-  <label for="resortId">ID Курорту:</label>
-  <input type="number" id="resortId" name="id" required>
-  <label for="newResortName">Нова Назва:</label>
-  <input type="text" id="newResortName" name="name" required>
-  <label for="newResortLocation">Нове Місце:</label>
-  <input type="text" id="newResortLocation" name="location" required>
-  <label for="newResortType">Новий Тип:</label>
-  <input type="text" id="newResortType" name="type" required>
-  <label for="newResortRating">Новий Рейтинг:</label>
-  <input type="number" step="0.1" id="newResortRating" name="rating" required>
-  <button type="submit">Оновити</button>
-</form>
-
-<!-- Форма для видалення курорту -->
-<h2>Видалити Курорт</h2>
-<form method="POST" action="/resorts/delete">
-  <label for="deleteResortId">ID Курорту:</label>
-  <input type="number" id="deleteResortId" name="id" required>
-  <button type="submit">Видалити</button>
-</form>
-
-<!-- Форма для пошуку курортів -->
-<h2>Пошук Курорту</h2>
-<form method="POST" action="/resorts/search">
-  <label for="searchResortName">Назва Курорту:</label>
-  <input type="text" id="searchResortName" name="name" required>
-  <button type="submit">Пошук</button>
-</form>
-
-<!-- Кнопка для перегляду всіх курортів -->
-<h2>Список Усіx Курортів</h2>
-<form method="GET" action="/resorts">
-  <button type="submit">Показати Усі Курорти</button>
-</form>
-
-<!-- Таблиця для відображення курортів -->
-<table>
-  <thead>
-  <tr>
-    <th>ID</th>
-    <th>Назва</th>
-    <th>Місце</th>
-    <th>Тип</th>
-    <th>Рейтинг</th>
-  </tr>
-  </thead>
-  <tbody>
-  <tr th:each="resort : ${resorts}">
-    <td th:text="${resort.id}"></td>
-    <td th:text="${resort.name}"></td>
-    <td th:text="${resort.location}"></td>
-    <td th:text="${resort.type}"></td>
-    <td th:text="${resort.rating}"></td>
-  </tr>
-  </tbody>
-</table>
-
-</body>
-</html>
+<div class="fields"><label>Назва<input th:field="*{name}" type="text" maxlength="150" required><small class="field-error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></small></label>
+<label>Місце<input th:field="*{location}" type="text" maxlength="200" required><small class="field-error" th:if="${#fields.hasErrors('location')}" th:errors="*{location}"></small></label>
+<label>Тип<input th:field="*{type}" type="text" maxlength="80" required><small class="field-error" th:if="${#fields.hasErrors('type')}" th:errors="*{type}"></small></label>
+<label>Рейтинг (0–5)<input th:field="*{rating}" type="number" min="0" max="5" step="0.1" required><small class="field-error" th:if="${#fields.hasErrors('rating')}" th:errors="*{rating}"></small></label></div><div class="actions"><button type="submit" th:text="${resortForm.id == 0 ? 'Додати' : 'Зберегти зміни'}"></button><a th:if="${resortForm.id != 0}" th:href="@{/resorts}">Скасувати</a></div></form></section>
+<section><div class="list-heading"><h2>Список записів</h2><form class="search" method="get" th:action="@{/resorts/search}"><input name="keyword" th:value="${keyword}" maxlength="150" placeholder="Пошук за назвою" aria-label="Пошук"><button>Знайти</button><a th:href="@{/resorts}">Усі</a></form></div>
+<div class="table-scroll"><table><thead><tr><th>ID</th><th>Назва</th><th>Місце</th><th>Тип</th><th>Рейтинг (0–5)</th><th>Дії</th></tr></thead><tbody>
+<tr th:if="${#lists.isEmpty(resorts)}"><td colspan="6">Записів поки немає.</td></tr>
+<tr th:each="item : ${resorts}"><td th:text="${item.id}"></td><td th:text="${item.name}"></td><td th:text="${item.location}"></td><td th:text="${item.type}"></td><td th:text="${item.rating}"></td>
+<td><div class="actions"><a th:href="@{/resorts(edit=${item.id})}">Редагувати</a><form method="post" th:action="@{/resorts/delete}"><input type="hidden" name="id" th:value="${item.id}"><button class="danger" type="submit">Видалити</button></form></div></td></tr>
+</tbody></table></div></section></main></body></html>

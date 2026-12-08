@@ -1,115 +1,18 @@
-<!DOCTYPE html>
-<html lang="uk">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Управління Бронюваннями</title>
-  <style>
-    body { font-family: Arial, sans-serif; margin: 20px; }
-    nav { margin-bottom: 20px; }
-    nav a { padding: 10px 15px; text-decoration: none; color: black; border: 1px solid #ddd; margin-right: 5px; }
-    nav a:hover { background-color: #f0f0f0; }
-    form { margin-bottom: 20px; }
-    input, button { padding: 5px; margin: 5px 0; }
-    table { border-collapse: collapse; width: 100%; margin-top: 20px; }
-    th, td { border: 1px solid #ddd; padding: 8px; }
-    th { background-color: #f2f2f2; }
-  </style>
-</head>
-<body>
+<!doctype html><html lang="uk" xmlns:th="http://www.thymeleaf.org"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Бронювання · Resorts</title><link rel="stylesheet" th:href="@{/css/app.css}"></head><body>
+<header th:replace="~{fragments :: header}"></header><main><h1>Бронювання</h1>
+<p class="notice" role="status" th:if="${message}" th:text="${message}"></p>
+<section><h2 th:text="${bookingForm.id == 0 ? 'Додати бронювання' : 'Редагувати бронювання'}"></h2>
+<form method="post" th:action="${bookingForm.id == 0} ? @{/bookings/add} : @{/bookings/update}" th:object="${bookingForm}">
+<input type="hidden" th:field="*{id}">
+<ul class="field-error" th:if="${#fields.hasGlobalErrors()}"><li th:each="error : ${#fields.globalErrors()}" th:text="${error}"></li></ul>
 
-<!-- Навігаційне меню -->
-<nav>
-  <a href="/resorts">Курорти</a>
-  <a href="/services">Послуги</a>
-  <a href="/tours">Тури</a>
-  <a href="/bookings">Бронювання</a>
-</nav>
-
-<h1>Управління Бронюваннями</h1>
-
-<!-- Форма додавання бронювання -->
-<h2>Додати Бронювання</h2>
-<form method="POST" action="/bookings/add">
-  <label for="tourId">ID Туру:</label>
-  <input type="number" id="tourId" name="tourId" required>
-
-  <label for="touristName">Ім'я Туриста:</label>
-  <input type="text" id="touristName" name="touristName" required>
-
-  <label for="contactInfo">Контактна Інформація:</label>
-  <input type="text" id="contactInfo" name="contactInfo" required>
-
-  <label for="status">Статус:</label>
-  <input type="text" id="status" name="status" required>
-
-  <button type="submit">Додати</button>
-</form>
-
-<!-- Форма оновлення бронювання -->
-<h2>Оновити Бронювання</h2>
-<form method="POST" action="/bookings/update">
-  <label for="bookingId">ID Бронювання:</label>
-  <input type="number" id="bookingId" name="id" required>
-
-  <label for="newTourId">Новий ID Туру:</label>
-  <input type="number" id="newTourId" name="tourId" required>
-
-  <label for="newTouristName">Нове Ім'я Туриста:</label>
-  <input type="text" id="newTouristName" name="touristName" required>
-
-  <label for="newContactInfo">Нова Контактна Інформація:</label>
-  <input type="text" id="newContactInfo" name="contactInfo" required>
-
-  <label for="newStatus">Новий Статус:</label>
-  <input type="text" id="newStatus" name="status" required>
-
-  <button type="submit">Оновити</button>
-</form>
-
-<!-- Форма видалення бронювання -->
-<h2>Видалити Бронювання</h2>
-<form method="POST" action="/bookings/delete">
-  <label for="deleteBookingId">ID Бронювання:</label>
-  <input type="number" id="deleteBookingId" name="id" required>
-  <button type="submit">Видалити</button>
-</form>
-
-<!-- Форма пошуку бронювань -->
-<h2>Пошук Бронювань</h2>
-<form method="POST" action="/bookings/search">
-  <label for="searchTouristName">Ім'я Туриста:</label>
-  <input type="text" id="searchTouristName" name="keyword" required>
-  <button type="submit">Пошук</button>
-</form>
-
-<!-- Кнопка для перегляду всіх бронювань -->
-<h2>Список Усіx Бронювань</h2>
-<form method="GET" action="/bookings">
-  <button type="submit">Показати Усі Бронювання</button>
-</form>
-
-<!-- Таблиця для відображення бронювань -->
-<table>
-  <thead>
-  <tr>
-    <th>ID</th>
-    <th>Ім'я Туриста</th>
-    <th>Контактна Інформація</th>
-    <th>ID Туру</th>
-    <th>Статус</th>
-  </tr>
-  </thead>
-  <tbody>
-  <tr th:each="booking : ${bookings}">
-    <td th:text="${booking.id}"></td>
-    <td th:text="${booking.touristName}"></td>
-    <td th:text="${booking.contactInfo}"></td>
-    <td th:text="${booking.tourId}"></td>
-    <td th:text="${booking.status}"></td>
-  </tr>
-  </tbody>
-</table>
-
-</body>
-</html>
+<div class="fields"><label>Ім’я туриста<input th:field="*{touristName}" type="text" maxlength="150" required><small class="field-error" th:if="${#fields.hasErrors('touristName')}" th:errors="*{touristName}"></small></label>
+<label>Контактна інформація<input th:field="*{contactInfo}" type="text" maxlength="250" required><small class="field-error" th:if="${#fields.hasErrors('contactInfo')}" th:errors="*{contactInfo}"></small></label>
+<label>Тур<select th:field="*{tourId}" required><option value="0">Оберіть запис</option><option th:each="option : ${tourOptions}" th:value="${option.id}" th:text="${option.name}"></option></select><small class="field-error" th:if="${#fields.hasErrors('tourId')}" th:errors="*{tourId}"></small></label>
+<label>Статус<select th:field="*{status}" required><option value="">Оберіть статус</option><option th:each="option : ${statusOptions}" th:value="${option}" th:text="${option.label}"></option></select><small class="field-error" th:if="${#fields.hasErrors('status')}" th:errors="*{status}"></small></label></div><div class="actions"><button type="submit" th:text="${bookingForm.id == 0 ? 'Додати' : 'Зберегти зміни'}"></button><a th:if="${bookingForm.id != 0}" th:href="@{/bookings}">Скасувати</a></div></form></section>
+<section><div class="list-heading"><h2>Список записів</h2><form class="search" method="get" th:action="@{/bookings/search}"><input name="keyword" th:value="${keyword}" maxlength="150" placeholder="Пошук за ім’ям" aria-label="Пошук"><button>Знайти</button><a th:href="@{/bookings}">Усі</a></form></div>
+<div class="table-scroll"><table><thead><tr><th>ID</th><th>Ім’я туриста</th><th>Контактна інформація</th><th>Тур</th><th>Статус</th><th>Дії</th></tr></thead><tbody>
+<tr th:if="${#lists.isEmpty(bookings)}"><td colspan="6">Записів поки немає.</td></tr>
+<tr th:each="item : ${bookings}"><td th:text="${item.id}"></td><td th:text="${item.touristName}"></td><td th:text="${item.contactInfo}"></td><td th:text="${item.tourId}"></td><td th:text="${item.status.label}"></td>
+<td><div class="actions"><a th:href="@{/bookings(edit=${item.id})}">Редагувати</a><form method="post" th:action="@{/bookings/delete}"><input type="hidden" name="id" th:value="${item.id}"><button class="danger" type="submit">Видалити</button></form></div></td></tr>
+</tbody></table></div></section></main></body></html>

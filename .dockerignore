@@ -1,0 +1,9 @@
+**/target
+**/.git
+**/.idea
+.env
+LOCAL-ACCESS.txt
+*.zip
+demo/.mvn
+demo/mvnw*
+verification.json

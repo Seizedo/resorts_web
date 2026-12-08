@@ -1,0 +1,5 @@
+<!doctype html><html lang="uk" xmlns:th="http://www.thymeleaf.org"><body>
+<header th:fragment="header"><div class="brand">Resorts <span>Керування туристичними подорожами</span></div>
+<nav><a th:href="@{/resorts}">Курорти</a><a th:href="@{/services}">Послуги</a><a th:href="@{/tours}">Тури</a><a th:href="@{/bookings}">Бронювання</a>
+<form th:action="@{/logout}" method="post"><button class="secondary">Вийти</button></form></nav></header>
+</body></html>

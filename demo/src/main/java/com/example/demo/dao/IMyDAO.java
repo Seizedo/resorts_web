@@ -1,35 +1,25 @@
 package com.example.demo.dao;
-
 import com.example.demo.model.*;
-import java.util.List;
-
+import java.util.*;
 public interface IMyDAO {
-
-    // Resorts
-    void addResort(String name, String location, String type, double rating);
-    void updateResort(int resortId, String name, String location, String type, double rating);
-    void deleteResort(int resortId);
-    List<Resort> searchResorts(String keyword);
-    List<Resort> displayAllResorts();
-
-    // Services
-    void addService(String name, String description, int resortId);
-    void updateService(int serviceId, String name, String description, int resortId);
-    void deleteService(int serviceId);
-    List<Service> searchServices(String keyword);
-    List<Service> displayAllServices();
-
-    // Tours
-    void addTour(String name, double price, String startDate, String endDate, int resortId);
-    void updateTour(int tourId, String name, double price, String startDate, String endDate, int resortId);
-    void deleteTour(int tourId);
-    List<Tour> searchTours(String keyword);
-    List<Tour> displayAllTours();
-
-    // Bookings
-    void addBooking(String touristName, String contactInfo, int tourId, String status);
-    void updateBooking(int bookingId, String touristName, String contactInfo, int tourId, String status);
-    void deleteBooking(int bookingId);
-    List<Booking> searchBookings(String keyword);
-    List<Booking> displayAllBookings();
+ List<Resort> findResorts(String keyword);
+ Optional<Resort> findResort(int id);
+ void addResort(Resort value);
+ boolean updateResort(Resort value);
+ boolean deleteResort(int id);
+ List<Service> findServices(String keyword);
+ Optional<Service> findService(int id);
+ void addService(Service value);
+ boolean updateService(Service value);
+ boolean deleteService(int id);
+ List<Tour> findTours(String keyword);
+ Optional<Tour> findTour(int id);
+ void addTour(Tour value);
+ boolean updateTour(Tour value);
+ boolean deleteTour(int id);
+ List<Booking> findBookings(String keyword);
+ Optional<Booking> findBooking(int id);
+ void addBooking(Booking value);
+ boolean updateBooking(Booking value);
+ boolean deleteBooking(int id);
 }

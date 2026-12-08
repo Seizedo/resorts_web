@@ -1,95 +1,19 @@
-<!DOCTYPE html>
-<html lang="uk" xmlns:th="http://www.thymeleaf.org">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Управління Турами</title>
-  <link rel="stylesheet">
-</head>
-<body>
-
-<!-- Навігаційне меню -->
-<nav>
-  <a href="/tours">Тури</a>
-  <a href="/customers">Клієнти</a>
-  <a href="/bookings">Бронювання</a>
-</nav>
-
-<h1>Управління Турами</h1>
-
-<!-- Форма додавання туру -->
-<h2>Додати Тур</h2>
-<form method="POST" action="/tours/add">
-  <label for="name">Назва туру:</label>
-  <input type="text" id="name" name="name" placeholder="Введіть назву туру" required>
-  <label for="description">Опис туру:</label>
-  <textarea id="description" name="description" placeholder="Опишіть тур" required></textarea>
-  <label for="price">Ціна туру:</label>
-  <input type="number" id="price" name="price" placeholder="Введіть ціну" step="0.01" required>
-  <label for="duration">Тривалість туру (у днях):</label>
-  <input type="number" id="duration" name="duration" placeholder="Введіть тривалість" required>
-  <button type="submit">Додати</button>
-</form>
-
-<!-- Форма оновлення туру -->
-<h2>Оновити Тур</h2>
-<form method="POST" action="/tours/update">
-  <label for="id">ID Туру:</label>
-  <input type="number" id="id" name="id" placeholder="Введіть ID туру" required>
-  <label for="newName">Нова назва:</label>
-  <input type="text" id="newName" name="name" placeholder="Введіть нову назву" required>
-  <label for="newDescription">Новий опис:</label>
-  <textarea id="newDescription" name="description" placeholder="Опишіть зміни" required></textarea>
-  <label for="newPrice">Нова ціна:</label>
-  <input type="number" id="newPrice" name="price" placeholder="Введіть нову ціну" step="0.01" required>
-  <label for="newDuration">Нова тривалість (у днях):</label>
-  <input type="number" id="newDuration" name="duration" placeholder="Введіть нову тривалість" required>
-  <button type="submit">Оновити</button>
-</form>
-
-<!-- Форма видалення туру -->
-<h2>Видалити Тур</h2>
-<form method="POST" action="/tours/delete">
-  <label for="deleteId">ID Туру:</label>
-  <input type="number" id="deleteId" name="id" placeholder="Введіть ID туру для видалення" required>
-  <button type="submit">Видалити</button>
-</form>
-
-<!-- Форма пошуку туру -->
-<h2>Пошук Турів</h2>
-<form method="POST" action="/tours/search">
-  <label for="searchName">Назва туру:</label>
-  <input type="text" id="searchName" name="name" placeholder="Введіть назву для пошуку" required>
-  <button type="submit">Пошук</button>
-</form>
-
-<!-- Кнопка перегляду всіх турів -->
-<h2>Список Усіx Турів</h2>
-<form method="GET" action="/tours">
-  <button type="submit">Показати Усі Тури</button>
-</form>
-
-<!-- Таблиця для відображення турів -->
-<table>
-  <thead>
-  <tr>
-    <th>ID</th>
-    <th>Назва</th>
-    <th>Опис</th>
-    <th>Ціна</th>
-    <th>Тривалість</th>
-  </tr>
-  </thead>
-  <tbody>
-  <tr th:each="tour : ${tours}">
-    <td th:text="${tour.id}"></td>
-    <td th:text="${tour.name}"></td>
-    <td th:text="${tour.description}"></td>
-    <td th:text="${tour.price}"></td>
-    <td th:text="${tour.duration}"></td>
-  </tr>
-  </tbody>
-</table>
-
-</body>
-</html>
+<!doctype html><html lang="uk" xmlns:th="http://www.thymeleaf.org"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Тури · Resorts</title><link rel="stylesheet" th:href="@{/css/app.css}"></head><body>
+<header th:replace="~{fragments :: header}"></header><main><h1>Тури</h1>
+<p class="notice" role="status" th:if="${message}" th:text="${message}"></p>
+<section><h2 th:text="${tourForm.id == 0 ? 'Додати тур' : 'Редагувати тур'}"></h2>
+<form method="post" th:action="${tourForm.id == 0} ? @{/tours/add} : @{/tours/update}" th:object="${tourForm}">
+<input type="hidden" th:field="*{id}">
+<ul class="field-error" th:if="${#fields.hasGlobalErrors()}"><li th:each="error : ${#fields.globalErrors()}" th:text="${error}"></li></ul>
+<p class="field-error" th:if="${#fields.hasErrors('dateRangeValid')}" th:errors="*{dateRangeValid}"></p>
+<div class="fields"><label>Назва<input th:field="*{name}" type="text" maxlength="150" required><small class="field-error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></small></label>
+<label>Ціна, грн<input th:field="*{price}" type="number" min="0" max="99999999.99" step="0.01" required><small class="field-error" th:if="${#fields.hasErrors('price')}" th:errors="*{price}"></small></label>
+<label>Дата початку<input th:field="*{startDate}" type="date"  required><small class="field-error" th:if="${#fields.hasErrors('startDate')}" th:errors="*{startDate}"></small></label>
+<label>Дата завершення<input th:field="*{endDate}" type="date"  required><small class="field-error" th:if="${#fields.hasErrors('endDate')}" th:errors="*{endDate}"></small></label>
+<label>Курорт<select th:field="*{resortId}" required><option value="0">Оберіть запис</option><option th:each="option : ${resortOptions}" th:value="${option.id}" th:text="${option.name}"></option></select><small class="field-error" th:if="${#fields.hasErrors('resortId')}" th:errors="*{resortId}"></small></label></div><div class="actions"><button type="submit" th:text="${tourForm.id == 0 ? 'Додати' : 'Зберегти зміни'}"></button><a th:if="${tourForm.id != 0}" th:href="@{/tours}">Скасувати</a></div></form></section>
+<section><div class="list-heading"><h2>Список записів</h2><form class="search" method="get" th:action="@{/tours/search}"><input name="keyword" th:value="${keyword}" maxlength="150" placeholder="Пошук за назвою" aria-label="Пошук"><button>Знайти</button><a th:href="@{/tours}">Усі</a></form></div>
+<div class="table-scroll"><table><thead><tr><th>ID</th><th>Назва</th><th>Ціна, грн</th><th>Дата початку</th><th>Дата завершення</th><th>Курорт</th><th>Дії</th></tr></thead><tbody>
+<tr th:if="${#lists.isEmpty(tours)}"><td colspan="7">Записів поки немає.</td></tr>
+<tr th:each="item : ${tours}"><td th:text="${item.id}"></td><td th:text="${item.name}"></td><td th:text="${item.price}"></td><td th:text="${item.startDate}"></td><td th:text="${item.endDate}"></td><td th:text="${item.resortId}"></td>
+<td><div class="actions"><a th:href="@{/tours(edit=${item.id})}">Редагувати</a><form method="post" th:action="@{/tours/delete}"><input type="hidden" name="id" th:value="${item.id}"><button class="danger" type="submit">Видалити</button></form></div></td></tr>
+</tbody></table></div></section></main></body></html>
