@@ -1,0 +1,20 @@
+<!doctype html><html lang="uk" xmlns:th="http://www.thymeleaf.org"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Бронювання · Resorts</title><link rel="stylesheet" th:href="@{/css/admin.css}"></head><body>
+<header th:replace="~{fragments :: adminHeader}"></header><main><h1>Бронювання</h1>
+<p class="notice" role="status" th:if="${message}" th:text="${message}"></p>
+<section><h2 th:text="${bookingForm.id == 0 ? 'Додати бронювання' : 'Редагувати бронювання'}"></h2>
+<form method="post" th:action="${bookingForm.id == 0} ? @{/admin/bookings/add} : @{/admin/bookings/update}" th:object="${bookingForm}">
+<input type="hidden" th:field="*{id}">
+<ul class="field-error" th:if="${#fields.hasGlobalErrors()}"><li th:each="error : ${#fields.globalErrors()}" th:text="${error}"></li></ul>
+
+<div class="fields"><label>Учасників<input type="number" min="1" max="8" th:field="*{guests}" required><small th:errors="*{guests}"></small></label><label>Побажання<textarea th:field="*{note}" maxlength="1000"></textarea></label><label>Ім’я туриста<input th:field="*{touristName}" type="text" maxlength="150" required><small class="field-error" th:if="${#fields.hasErrors('touristName')}" th:errors="*{touristName}"></small></label>
+<label>Контактна інформація<input th:field="*{contactInfo}" type="text" maxlength="250" required><small class="field-error" th:if="${#fields.hasErrors('contactInfo')}" th:errors="*{contactInfo}"></small></label>
+<label>Тур<select th:field="*{tourId}" required><option value="0">Оберіть запис</option><option th:each="option : ${tourOptions}" th:value="${option.id}" th:text="${option.name}"></option></select><small class="field-error" th:if="${#fields.hasErrors('tourId')}" th:errors="*{tourId}"></small></label>
+<label>Статус<select th:field="*{status}" required><option value="">Оберіть статус</option><option th:each="option : ${statusOptions}" th:value="${option}" th:text="${option.label}"></option></select><small class="field-error" th:if="${#fields.hasErrors('status')}" th:errors="*{status}"></small></label></div><div class="actions"><button type="submit" th:text="${bookingForm.id == 0 ? 'Додати' : 'Зберегти зміни'}"></button><a th:if="${bookingForm.id != 0}" th:href="@{/admin/bookings}">Скасувати</a></div></form></section>
+<section><div class="list-heading"><h2>Список записів</h2><form class="search" method="get" th:action="@{/admin/bookings/search}"><input name="keyword" th:value="${keyword}" maxlength="150" placeholder="Пошук за ім’ям" aria-label="Пошук"><button>Знайти</button><a th:href="@{/admin/bookings}">Усі</a></form></div>
+<div class="table-scroll"><table><thead><tr><th>ID</th><th>Ім’я туриста</th><th>Контактна інформація</th><th>Тур</th><th>Статус</th><th>Клієнт</th><th>Учасники</th><th>Разом, грн</th><th>Дії</th></tr></thead><tbody>
+<tr th:if="${#lists.isEmpty(bookings)}"><td colspan="6">Записів поки немає.</td></tr>
+<tr th:each="item : ${bookings}"><td th:text="${item.id}"></td><td th:text="${item.touristName}"></td><td th:text="${item.contactInfo}"></td><td th:text="${item.tourId}"></td><td th:text="${item.status.label}"></td>
+<td th:text="${item.customerId == null ? 'Адміністратор' : 'Клієнт №' + item.customerId}"></td><td th:text="${item.guests}"></td><td th:text="${item.totalPrice}"></td><td><div class="actions"><a th:href="@{/admin/bookings(edit=${item.id})}">Редагувати</a><form method="post" th:action="@{/admin/bookings/delete}"><input type="hidden" name="id" th:value="${item.id}"><button class="danger" type="submit">Видалити</button></form></div></td></tr>
+</tbody></table></div></section></main></body></html>
+
+

@@ -1,0 +1,10 @@
+document.documentElement.classList.add('js');
+const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+if('IntersectionObserver' in window&&!reduced){const observer=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('is-visible');observer.unobserve(e.target);}}),{threshold:.06});document.querySelectorAll('.reveal').forEach(e=>observer.observe(e));}else{document.querySelectorAll('.reveal').forEach(e=>e.classList.add('is-visible'));}
+const menu=document.querySelector('.menu-toggle');if(menu)menu.addEventListener('click',()=>{const open=menu.getAttribute('aria-expanded')!=='true';menu.setAttribute('aria-expanded',String(open));document.querySelector('.main-nav').classList.toggle('is-open',open);});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&menu){menu.setAttribute('aria-expanded','false');document.querySelector('.main-nav').classList.remove('is-open');}});
+document.querySelectorAll('[data-toggle-password]').forEach(button=>button.addEventListener('click',()=>{const input=button.parentElement.querySelector('input');const show=input.type==='password';input.type=show?'text':'password';button.setAttribute('aria-label',show?'Приховати пароль':'Показати пароль');}));
+const booking=document.getElementById('booking-form');if(booking){const guests=booking.querySelector('[name="guests"]'),total=document.getElementById('booking-total'),unit=Number(booking.dataset.unitPrice);const update=()=>{const count=Number(guests.value);total.textContent=Number.isFinite(count)&&count>=1?new Intl.NumberFormat('uk-UA',{minimumFractionDigits:2,maximumFractionDigits:2}).format(unit*count)+' грн':'—';};guests.addEventListener('input',update);update();}
+document.querySelectorAll('form[data-confirm]').forEach(form=>form.addEventListener('submit',e=>{if(!window.confirm(form.dataset.confirm))e.preventDefault();}));
+document.querySelectorAll('form[method="post"]:not([data-confirm])').forEach(form=>form.addEventListener('submit',()=>{if(form.checkValidity())form.classList.add('is-submitting');}));
+

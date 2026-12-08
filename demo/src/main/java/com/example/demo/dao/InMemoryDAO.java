@@ -5,6 +5,10 @@ import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Repository;
 @Repository @Profile("memory")
 public class InMemoryDAO implements IMyDAO {
+ public synchronized Optional<Tour> lockTour(int id) { return findTour(id); }
+ public synchronized List<Booking> lockTourBookings(int tourId) { return bookings.values().stream().filter(b->b.getTourId()==tourId).map(Booking::new).toList(); }
+ public synchronized List<Booking> findCustomerBookings(long customerId) { return bookings.values().stream().filter(b->Objects.equals(b.getCustomerId(),customerId)).sorted(Comparator.comparing(Booking::getId).reversed()).map(Booking::new).toList(); }
+
  private final Map<Integer,Resort> resorts=new LinkedHashMap<>();
  private int nextResortId=1;
  public synchronized List<Resort> findResorts(String keyword) { return resorts.values().stream().filter(v->v.getName().toLowerCase(Locale.ROOT).contains(keyword.toLowerCase(Locale.ROOT))).map(Resort::new).toList(); }

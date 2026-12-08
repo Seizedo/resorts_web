@@ -9,7 +9,8 @@ import java.util.*;
 @org.springframework.stereotype.Service @Validated @Transactional(readOnly=true)
 public class CatalogService {
  private final IMyDAO dao;
- public CatalogService(IMyDAO dao) { this.dao=dao; }
+ private final BookingRules rules;
+ public CatalogService(IMyDAO dao,BookingRules rules) { this.dao=dao;this.rules=rules; }
  private String keyword(String value) { if(value==null) return ""; if(value.length()>150) throw new BusinessException(HttpStatus.BAD_REQUEST,"Пошуковий запит надто довгий"); return value.strip(); }
  public List<Resort> listResorts(String keyword) { return dao.findResorts(keyword(keyword)); }
  public Resort getResort(int id) { return dao.findResort(id).orElseThrow(()->new BusinessException(HttpStatus.NOT_FOUND,"Запис №"+id+" не знайдено")); }
@@ -30,15 +31,23 @@ public class CatalogService {
  public List<Tour> listTours(String keyword) { return dao.findTours(keyword(keyword)); }
  public Tour getTour(int id) { return dao.findTour(id).orElseThrow(()->new BusinessException(HttpStatus.NOT_FOUND,"Запис №"+id+" не знайдено")); }
  @Transactional public synchronized void addTour(@Valid Tour value) { getResort(value.getResortId()); dao.addTour(value); }
- @Transactional public synchronized void updateTour(@Valid Tour value) { getTour(value.getId()); getResort(value.getResortId()); if(!dao.updateTour(value)) throw new BusinessException(HttpStatus.NOT_FOUND,"Запис уже видалено"); }
+ @Transactional public synchronized void updateTour(@Valid Tour value) { Tour existing=rules.lockTour(value.getId()); getResort(value.getResortId());
+ value.setDemo(existing.isDemo());
+ if(rules.occupied(rules.lockedBookings(value.getId()),0)>value.getCapacity()) throw new BusinessException(HttpStatus.CONFLICT,"Місткість не може бути меншою за кількість заброньованих місць");
+ if(!dao.updateTour(value)) throw new BusinessException(HttpStatus.NOT_FOUND,"Запис уже видалено"); }
  @Transactional public synchronized void deleteTour(int id) { getTour(id);
  if(dao.findBookings("").stream().anyMatch(b->b.getTourId()==id)) throw new BusinessException(HttpStatus.CONFLICT,"Спочатку видаліть бронювання цього туру");
  if(!dao.deleteTour(id)) throw new BusinessException(HttpStatus.NOT_FOUND,"Запис уже видалено");
  }
  public List<Booking> listBookings(String keyword) { return dao.findBookings(keyword(keyword)); }
  public Booking getBooking(int id) { return dao.findBooking(id).orElseThrow(()->new BusinessException(HttpStatus.NOT_FOUND,"Запис №"+id+" не знайдено")); }
- @Transactional public synchronized void addBooking(@Valid Booking value) { getTour(value.getTourId()); dao.addBooking(value); }
- @Transactional public synchronized void updateBooking(@Valid Booking value) { getBooking(value.getId()); getTour(value.getTourId()); if(!dao.updateBooking(value)) throw new BusinessException(HttpStatus.NOT_FOUND,"Запис уже видалено"); }
+ @Transactional public synchronized void addBooking(@Valid Booking value) { Tour tour=rules.lockTour(value.getTourId());rules.ensureCapacity(tour,value,rules.lockedBookings(tour.getId()));value.setTotalPrice(tour.getPrice().multiply(java.math.BigDecimal.valueOf(value.getGuests())));dao.addBooking(value); }
+ @Transactional public synchronized void updateBooking(@Valid Booking value) { Booking old=getBooking(value.getId());
+ if(old.getTourId()!=value.getTourId() && old.getCustomerId()!=null) throw new BusinessException(HttpStatus.CONFLICT,"Тур клієнтської заявки не можна змінити: скасуйте заявку та створіть нову");
+ Tour tour=rules.lockTour(value.getTourId());rules.ensureCapacity(tour,value,rules.lockedBookings(tour.getId()));
+ value.setCustomerId(old.getCustomerId());value.setCreatedAt(old.getCreatedAt());
+ value.setTotalPrice(old.getTourId()==value.getTourId() && old.getGuests()==value.getGuests()?old.getTotalPrice():tour.getPrice().multiply(java.math.BigDecimal.valueOf(value.getGuests())));
+ if(!dao.updateBooking(value)) throw new BusinessException(HttpStatus.NOT_FOUND,"Запис уже видалено"); }
  @Transactional public synchronized void deleteBooking(int id) { getBooking(id);
  
  if(!dao.deleteBooking(id)) throw new BusinessException(HttpStatus.NOT_FOUND,"Запис уже видалено");

@@ -1,0 +1,19 @@
+<!doctype html><html lang="uk" xmlns:th="http://www.thymeleaf.org"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Курорти · Resorts</title><link rel="stylesheet" th:href="@{/css/admin.css}"></head><body>
+<header th:replace="~{fragments :: adminHeader}"></header><main><h1>Курорти</h1>
+<p class="notice" role="status" th:if="${message}" th:text="${message}"></p>
+<section><h2 th:text="${resortForm.id == 0 ? 'Додати курорт' : 'Редагувати курорт'}"></h2>
+<form method="post" th:action="${resortForm.id == 0} ? @{/admin/resorts/add} : @{/admin/resorts/update}" th:object="${resortForm}">
+<input type="hidden" th:field="*{id}">
+<ul class="field-error" th:if="${#fields.hasGlobalErrors()}"><li th:each="error : ${#fields.globalErrors()}" th:text="${error}"></li></ul>
+
+<div class="fields"><label>Назва<input th:field="*{name}" type="text" maxlength="150" required><small class="field-error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></small></label>
+<label>Місце<input th:field="*{location}" type="text" maxlength="200" required><small class="field-error" th:if="${#fields.hasErrors('location')}" th:errors="*{location}"></small></label>
+<label>Тип<input th:field="*{type}" type="text" maxlength="80" required><small class="field-error" th:if="${#fields.hasErrors('type')}" th:errors="*{type}"></small></label>
+<label>Рейтинг (0–5)<input th:field="*{rating}" type="number" min="0" max="5" step="0.1" required><small class="field-error" th:if="${#fields.hasErrors('rating')}" th:errors="*{rating}"></small></label></div><div class="actions"><button type="submit" th:text="${resortForm.id == 0 ? 'Додати' : 'Зберегти зміни'}"></button><a th:if="${resortForm.id != 0}" th:href="@{/admin/resorts}">Скасувати</a></div></form></section>
+<section><div class="list-heading"><h2>Список записів</h2><form class="search" method="get" th:action="@{/admin/resorts/search}"><input name="keyword" th:value="${keyword}" maxlength="150" placeholder="Пошук за назвою" aria-label="Пошук"><button>Знайти</button><a th:href="@{/admin/resorts}">Усі</a></form></div>
+<div class="table-scroll"><table><thead><tr><th>ID</th><th>Назва</th><th>Місце</th><th>Тип</th><th>Рейтинг (0–5)</th><th>Дії</th></tr></thead><tbody>
+<tr th:if="${#lists.isEmpty(resorts)}"><td colspan="6">Записів поки немає.</td></tr>
+<tr th:each="item : ${resorts}"><td th:text="${item.id}"></td><td th:text="${item.name}"></td><td th:text="${item.location}"></td><td th:text="${item.type}"></td><td th:text="${item.rating}"></td>
+<td><div class="actions"><a th:href="@{/admin/resorts(edit=${item.id})}">Редагувати</a><form method="post" th:action="@{/admin/resorts/delete}"><input type="hidden" name="id" th:value="${item.id}"><button class="danger" type="submit">Видалити</button></form></div></td></tr>
+</tbody></table></div></section></main></body></html>
+

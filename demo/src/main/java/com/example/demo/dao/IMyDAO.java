@@ -2,6 +2,9 @@ package com.example.demo.dao;
 import com.example.demo.model.*;
 import java.util.*;
 public interface IMyDAO {
+ Optional<Tour> lockTour(int id);
+ List<Booking> lockTourBookings(int tourId);
+ List<Booking> findCustomerBookings(long customerId);
  List<Resort> findResorts(String keyword);
  Optional<Resort> findResort(int id);
  void addResort(Resort value);

@@ -23,6 +23,7 @@ services:
       DB_URL: jdbc:mysql://db:3306/resorts?connectionTimeZone=UTC&characterEncoding=UTF-8
       DB_USER: resorts
       DB_PASSWORD: ${DB_PASSWORD:?Run setup.ps1 first}
+      APP_DEMO_DATA_ENABLED: "true"
       APP_ADMIN_USER: ${APP_ADMIN_USER:-admin}
       APP_ADMIN_PASSWORD: ${APP_ADMIN_PASSWORD:?Run setup.ps1 first}
     ports:

@@ -1,23 +1,31 @@
 package com.example.demo.config;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.*;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-import org.springframework.security.core.userdetails.*;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.security.provisioning.InMemoryUserDetailsManager;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.SavedRequestAwareAuthenticationSuccessHandler;
 @Configuration
 public class SecurityConfig {
  @Bean PasswordEncoder passwordEncoder() { return new BCryptPasswordEncoder(); }
- @Bean UserDetailsService users(@Value("${app.admin.username}") String username,@Value("${app.admin.password}") String password,PasswordEncoder encoder) {
-  if(username.isBlank() || password.length()<12) throw new IllegalArgumentException("Set APP_ADMIN_USER and APP_ADMIN_PASSWORD (at least 12 characters)");
-  return new InMemoryUserDetailsManager(User.withUsername(username).password(encoder.encode(password)).roles("ADMIN").build());
- }
  @Bean SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
-  return http.authorizeHttpRequests(a->a.requestMatchers("/login","/css/**","/actuator/health","/error").permitAll().anyRequest().hasRole("ADMIN"))
-   .formLogin(f->f.loginPage("/login").defaultSuccessUrl("/resorts",true).permitAll())
-   .logout(l->l.logoutSuccessUrl("/login?logout"))
+  return http.authorizeHttpRequests(a->a
+    .requestMatchers("/admin/**").hasRole("ADMIN")
+    .requestMatchers("/account/**","/tours/*/book").hasRole("USER")
+    .requestMatchers("/css/**","/js/**","/images/**","/favicon.ico","/actuator/health","/error").permitAll()
+    .requestMatchers(HttpMethod.GET,"/","/tours","/tours/**","/destinations","/about","/login","/register").permitAll()
+    .requestMatchers(HttpMethod.POST,"/register").permitAll()
+    .anyRequest().authenticated())
+   .formLogin(f->f.loginPage("/login").successHandler((request,response,authentication)-> {
+      boolean admin=authentication.getAuthorities().stream().anyMatch(g->g.getAuthority().equals("ROLE_ADMIN"));
+      var handler=new SavedRequestAwareAuthenticationSuccessHandler();
+      handler.setDefaultTargetUrl(admin?"/admin/resorts":"/account");
+      handler.setAlwaysUseDefaultTargetUrl(admin);
+      handler.onAuthenticationSuccess(request,response,authentication);
+    }).permitAll())
+   .logout(l->l.logoutSuccessUrl("/?logout"))
    .build();
  }
 }
+

@@ -9,7 +9,7 @@ import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.WebDataBinder;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
-@Controller @RequestMapping("/services")
+@Controller @RequestMapping("/admin/services")
 public class ServiceController {
  private final CatalogService service;
  public ServiceController(CatalogService service) { this.service=service; }
@@ -19,7 +19,7 @@ public class ServiceController {
   model.addAttribute("services",service.listServices(keyword));
   model.addAttribute("keyword",keyword==null?"":keyword);
   model.addAttribute("resortOptions",service.listResorts(""));
-  return "services";
+  return "admin/services";
  }
  @GetMapping({"","/search"}) public String list(@RequestParam(defaultValue="") String keyword, @RequestParam(required=false) Integer edit, Model model) {
   return page(model,edit==null?new Service():service.getService(edit),keyword);
@@ -27,13 +27,13 @@ public class ServiceController {
  @PostMapping("/add") public String add(@Valid @ModelAttribute("serviceForm") Service value, BindingResult errors, Model model, RedirectAttributes redirect) {
   value.setId(0);
   if(errors.hasErrors()) return page(model,value,"");
-  service.addService(value); redirect.addFlashAttribute("message","Запис додано"); return "redirect:/services";
+  service.addService(value); redirect.addFlashAttribute("message","Запис додано"); return "redirect:/admin/services";
  }
  @PostMapping("/update") public String update(@Valid @ModelAttribute("serviceForm") Service value, BindingResult errors, Model model, RedirectAttributes redirect) {
   if(errors.hasErrors()) return page(model,value,"");
-  service.updateService(value); redirect.addFlashAttribute("message","Запис оновлено"); return "redirect:/services";
+  service.updateService(value); redirect.addFlashAttribute("message","Запис оновлено"); return "redirect:/admin/services";
  }
  @PostMapping("/delete") public String delete(@RequestParam int id, RedirectAttributes redirect) {
-  service.deleteService(id); redirect.addFlashAttribute("message","Запис видалено"); return "redirect:/services";
+  service.deleteService(id); redirect.addFlashAttribute("message","Запис видалено"); return "redirect:/admin/services";
  }
 }

@@ -4,4 +4,5 @@ LOCAL-ACCESS.txt
 .idea/
 *.iml
 verification.json
+public-verification.json
 /resorts-backup*.sql

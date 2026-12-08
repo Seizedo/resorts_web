@@ -1,0 +1,34 @@
+Photography and generated artwork used by the travel application
+
+mountains.png
+Created with the built-in imagegen tool for this application.
+Prompt: Editorial panoramic travel photograph of a serene turquoise Alpine
+lake, forested Dolomite peaks, wooden boathouse and red rowboat, morning light,
+no text, logos, UI or borders. The image is illustrative AI-generated artwork.
+
+bali.jpg
+Andreas Felske / Unsplash — Bali rice terraces
+https://unsplash.com/photos/YnDuU2vTCY4
+https://images.unsplash.com/photo-1622833065251-be0d3ceaea04
+
+coast.jpg
+Víctor Martín / Unsplash — Positano, Amalfi Coast
+https://unsplash.com/photos/unlOZw0cDdA
+https://images.unsplash.com/photo-1670775011370-797873f9fb67
+
+cappadocia.jpg
+Unsplash — balloons over Cappadocia
+https://unsplash.com/photos/2IRmvGcS7oo
+https://images.unsplash.com/photo-1733035992715-86bb7d8adc73
+
+iceland.jpg
+Unsplash — Iceland landscape
+https://images.unsplash.com/photo-1476610182048-b716b8518aae
+
+carpathians.jpg
+Unsplash — illustrative mountain hiking landscape
+https://images.unsplash.com/photo-1551632811-561732d1e306
+This is illustrative travel imagery and does not document the actual demo tour.
+
+Unsplash license: https://unsplash.com/license
+SVG interface icons are drawn in the project's source code.

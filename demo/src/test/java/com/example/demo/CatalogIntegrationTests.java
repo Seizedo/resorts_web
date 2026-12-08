@@ -39,87 +39,87 @@ class CatalogIntegrationTests {
   service.addService(new Service(0,"Спа","Відпочинок",r));
   service.addBooking(new Booking(0,"Олена","olena@example.test",t,BookingStatus.CONFIRMED));
   for(String page : new String[]{"resorts","services","tours","bookings"}) {
-   mvc.perform(get("/"+page)).andExpect(status().isOk()).andExpect(view().name(page))
+   mvc.perform(get("/admin/"+page)).andExpect(status().isOk()).andExpect(view().name("admin/"+page))
     .andExpect(content().contentTypeCompatibleWith("text/html")).andExpect(content().string(containsString("Редагувати")))
     .andExpect(content().string(containsString("_csrf")));
   }
  }
  @Test void resortCrudAndLiteralSearch() throws Exception {
-  mvc.perform(post("/resorts/add").with(csrf()).param("name","Карпати_100%").param("location","Україна").param("type","Гірський").param("rating","4.5"))
+  mvc.perform(post("/admin/resorts/add").with(csrf()).param("name","Карпати_100%").param("location","Україна").param("type","Гірський").param("rating","4.5"))
    .andExpect(status().is3xxRedirection()).andExpect(flash().attribute("message","Запис додано"));
   int id=service.listResorts("").getFirst().getId();
-  mvc.perform(get("/resorts/search").param("keyword","100%")).andExpect(status().isOk()).andExpect(content().string(containsString("Карпати_100%")));
-  mvc.perform(post("/resorts/update").with(csrf()).param("id",""+id).param("name","Оновлений").param("location","Львів").param("type","Спа").param("rating","5.0"))
+  mvc.perform(get("/admin/resorts/search").param("keyword","100%")).andExpect(status().isOk()).andExpect(content().string(containsString("Карпати_100%")));
+  mvc.perform(post("/admin/resorts/update").with(csrf()).param("id",""+id).param("name","Оновлений").param("location","Львів").param("type","Спа").param("rating","5.0"))
    .andExpect(status().is3xxRedirection());
   assertThat(service.getResort(id).getName()).isEqualTo("Оновлений");
-  mvc.perform(post("/resorts/delete").with(csrf()).param("id",""+id)).andExpect(status().is3xxRedirection());
+  mvc.perform(post("/admin/resorts/delete").with(csrf()).param("id",""+id)).andExpect(status().is3xxRedirection());
   assertThat(service.listResorts("")).isEmpty();
  }
  @Test void tourAndBookingCrudMatchFormContracts() throws Exception {
   int r=resort();
-  mvc.perform(post("/tours/add").with(csrf()).param("name","Тур").param("price","1234.50").param("startDate","2027-01-01").param("endDate","2027-01-07").param("resortId",""+r))
+  mvc.perform(post("/admin/tours/add").with(csrf()).param("name","Тур").param("price","1234.50").param("startDate","2027-01-01").param("endDate","2027-01-07").param("resortId",""+r))
    .andExpect(status().is3xxRedirection());
   int t=service.listTours("").getFirst().getId();
   assertThat(service.getTour(t).getPrice()).isEqualByComparingTo("1234.50");
-  mvc.perform(post("/tours/update").with(csrf()).param("id",""+t).param("name","Тур оновлено").param("price","999.00").param("startDate","2027-02-01").param("endDate","2027-02-07").param("resortId",""+r))
+  mvc.perform(post("/admin/tours/update").with(csrf()).param("id",""+t).param("name","Тур оновлено").param("price","999.00").param("startDate","2027-02-01").param("endDate","2027-02-07").param("resortId",""+r))
    .andExpect(status().is3xxRedirection());
-  mvc.perform(get("/tours/search").param("keyword","оновлено")).andExpect(status().isOk()).andExpect(content().string(containsString("Тур оновлено")));
-  mvc.perform(post("/bookings/add").with(csrf()).param("touristName","Олена").param("contactInfo","olena@example.test").param("tourId",""+t).param("status","PENDING"))
+  mvc.perform(get("/admin/tours/search").param("keyword","оновлено")).andExpect(status().isOk()).andExpect(content().string(containsString("Тур оновлено")));
+  mvc.perform(post("/admin/bookings/add").with(csrf()).param("touristName","Олена").param("contactInfo","olena@example.test").param("tourId",""+t).param("status","PENDING"))
    .andExpect(status().is3xxRedirection());
   int b=service.listBookings("").getFirst().getId();
-  mvc.perform(post("/bookings/update").with(csrf()).param("id",""+b).param("touristName","Олена").param("contactInfo","olena@example.test").param("tourId",""+t).param("status","CONFIRMED"))
+  mvc.perform(post("/admin/bookings/update").with(csrf()).param("id",""+b).param("touristName","Олена").param("contactInfo","olena@example.test").param("tourId",""+t).param("status","CONFIRMED"))
    .andExpect(status().is3xxRedirection());
-  mvc.perform(get("/bookings/search").param("keyword","Олена")).andExpect(status().isOk()).andExpect(content().string(containsString("Підтверджено")));
-  mvc.perform(post("/bookings/delete").with(csrf()).param("id",""+b)).andExpect(status().is3xxRedirection());
-  mvc.perform(post("/tours/delete").with(csrf()).param("id",""+t)).andExpect(status().is3xxRedirection());
+  mvc.perform(get("/admin/bookings/search").param("keyword","Олена")).andExpect(status().isOk()).andExpect(content().string(containsString("Підтверджено")));
+  mvc.perform(post("/admin/bookings/delete").with(csrf()).param("id",""+b)).andExpect(status().is3xxRedirection());
+  mvc.perform(post("/admin/tours/delete").with(csrf()).param("id",""+t)).andExpect(status().is3xxRedirection());
  }
  @Test void serviceCrudMatchesTemplateName() throws Exception {
   int r=resort();
-  mvc.perform(post("/services/add").with(csrf()).param("name","Спа").param("description","Масаж").param("resortId",""+r)).andExpect(status().is3xxRedirection());
+  mvc.perform(post("/admin/services/add").with(csrf()).param("name","Спа").param("description","Масаж").param("resortId",""+r)).andExpect(status().is3xxRedirection());
   int id=service.listServices("").getFirst().getId();
-  mvc.perform(post("/services/update").with(csrf()).param("id",""+id).param("name","Басейн").param("description","Плавання").param("resortId",""+r)).andExpect(status().is3xxRedirection());
-  mvc.perform(get("/services/search").param("keyword","Басейн")).andExpect(view().name("services")).andExpect(content().string(containsString("Плавання")));
-  mvc.perform(post("/services/delete").with(csrf()).param("id",""+id)).andExpect(status().is3xxRedirection());
+  mvc.perform(post("/admin/services/update").with(csrf()).param("id",""+id).param("name","Басейн").param("description","Плавання").param("resortId",""+r)).andExpect(status().is3xxRedirection());
+  mvc.perform(get("/admin/services/search").param("keyword","Басейн")).andExpect(view().name("admin/services")).andExpect(content().string(containsString("Плавання")));
+  mvc.perform(post("/admin/services/delete").with(csrf()).param("id",""+id)).andExpect(status().is3xxRedirection());
  }
  @Test void rejectsBadDatesPriceAndStatusWithoutWrites() throws Exception {
   int r=resort();
-  mvc.perform(post("/tours/add").with(csrf()).param("name","Тур").param("price","-1").param("startDate","2027-02-07").param("endDate","2027-02-01").param("resortId",""+r))
+  mvc.perform(post("/admin/tours/add").with(csrf()).param("name","Тур").param("price","-1").param("startDate","2027-02-07").param("endDate","2027-02-01").param("resortId",""+r))
    .andExpect(status().isOk()).andExpect(model().attributeHasFieldErrors("tourForm","price","dateRangeValid"));
-  mvc.perform(post("/tours/add").with(csrf()).param("name","Тур").param("price","10").param("startDate","bad-date").param("endDate","2027-02-01").param("resortId",""+r))
+  mvc.perform(post("/admin/tours/add").with(csrf()).param("name","Тур").param("price","10").param("startDate","bad-date").param("endDate","2027-02-01").param("resortId",""+r))
    .andExpect(status().isOk()).andExpect(model().attributeHasFieldErrors("tourForm","startDate"));
   int t=tour(r);
-  mvc.perform(post("/bookings/add").with(csrf()).param("touristName","Олена").param("contactInfo","test").param("tourId",""+t).param("status","UNKNOWN"))
+  mvc.perform(post("/admin/bookings/add").with(csrf()).param("touristName","Олена").param("contactInfo","test").param("tourId",""+t).param("status","UNKNOWN"))
    .andExpect(status().isOk()).andExpect(model().attributeHasFieldErrors("bookingForm","status"));
   assertThat(service.listBookings("")).isEmpty();
   assertThat(service.listTours("")).hasSize(1);
  }
  @Test void rejectsWhitespaceNameAndOutOfRangeRating() throws Exception {
-  mvc.perform(post("/resorts/add").with(csrf()).param("name","   ").param("location","Місто").param("type","Спа").param("rating","6"))
+  mvc.perform(post("/admin/resorts/add").with(csrf()).param("name","   ").param("location","Місто").param("type","Спа").param("rating","6"))
    .andExpect(status().isOk()).andExpect(model().attributeHasFieldErrors("resortForm","name","rating"));
   assertThat(service.listResorts("")).isEmpty();
  }
  @Test void missingIdsAndRelationshipsHaveMeaningfulErrors() throws Exception {
-  mvc.perform(post("/resorts/delete").with(csrf()).param("id","999999")).andExpect(status().isNotFound());
-  mvc.perform(post("/services/add").with(csrf()).param("name","Спа").param("description","Масаж").param("resortId","999999")).andExpect(status().isNotFound());
+  mvc.perform(post("/admin/resorts/delete").with(csrf()).param("id","999999")).andExpect(status().isNotFound());
+  mvc.perform(post("/admin/services/add").with(csrf()).param("name","Спа").param("description","Масаж").param("resortId","999999")).andExpect(status().isNotFound());
   int r=resort(),t=tour(r);
-  mvc.perform(post("/resorts/delete").with(csrf()).param("id",""+r)).andExpect(status().isConflict());
+  mvc.perform(post("/admin/resorts/delete").with(csrf()).param("id",""+r)).andExpect(status().isConflict());
   service.addBooking(new Booking(0,"Олена","test",t,BookingStatus.PENDING));
-  mvc.perform(post("/tours/delete").with(csrf()).param("id",""+t)).andExpect(status().isConflict());
+  mvc.perform(post("/admin/tours/delete").with(csrf()).param("id",""+t)).andExpect(status().isConflict());
   assertThat(service.listTours("")).hasSize(1);
  }
  @Test void editFormIncludesStoredValuesAndNoopUpdateSucceeds() throws Exception {
   int r=resort();
-  mvc.perform(get("/resorts").param("edit",""+r)).andExpect(status().isOk()).andExpect(content().string(containsString("Карпати")));
-  mvc.perform(post("/resorts/update").with(csrf()).param("id",""+r).param("name","Карпати").param("location","Україна").param("type","Гірський").param("rating","4.5")).andExpect(status().is3xxRedirection());
+  mvc.perform(get("/admin/resorts").param("edit",""+r)).andExpect(status().isOk()).andExpect(content().string(containsString("Карпати")));
+  mvc.perform(post("/admin/resorts/update").with(csrf()).param("id",""+r).param("name","Карпати").param("location","Україна").param("type","Гірський").param("rating","4.5")).andExpect(status().is3xxRedirection());
  }
  @Test void csrfAndAuthenticationProtectMutations() throws Exception {
-  mvc.perform(post("/resorts/delete").param("id","1")).andExpect(status().isForbidden());
-  mvc.perform(get("/bookings").with(anonymous())).andExpect(status().is3xxRedirection());
-  mvc.perform(get("/bookings").with(user("viewer").roles("VIEWER"))).andExpect(status().isForbidden());
+  mvc.perform(post("/admin/resorts/delete").param("id","1")).andExpect(status().isForbidden());
+  mvc.perform(get("/admin/bookings").with(anonymous())).andExpect(status().is3xxRedirection());
+  mvc.perform(get("/admin/bookings").with(user("viewer").roles("VIEWER"))).andExpect(status().isForbidden());
   mvc.perform(get("/actuator/health").with(anonymous())).andExpect(status().isOk());
  }
  @Test void homeAndFlashMessageWork() throws Exception {
-  mvc.perform(get("/")).andExpect(redirectedUrl("/resorts"));
-  mvc.perform(get("/resorts").flashAttr("message","Запис додано")).andExpect(content().string(containsString("Запис додано")));
+  mvc.perform(get("/")).andExpect(status().isOk());
+  mvc.perform(get("/admin/resorts").flashAttr("message","Запис додано")).andExpect(content().string(containsString("Запис додано")));
  }
 }

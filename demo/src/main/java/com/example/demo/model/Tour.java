@@ -10,9 +10,28 @@ public class Tour {
  @NotNull(message="Вкажіть дату початку") @DateTimeFormat(iso=DateTimeFormat.ISO.DATE) private LocalDate startDate;
  @NotNull(message="Вкажіть дату завершення") @DateTimeFormat(iso=DateTimeFormat.ISO.DATE) private LocalDate endDate;
  @Positive(message="Оберіть курорт") private int resortId;
+
+ @Size(max=6000) private String description="";
+ @NotBlank @Pattern(regexp="Море|Гори|Міста|Природа") private String category="Гори";
+ @NotBlank @Pattern(regexp="mountains|bali|coast|iceland|cappadocia|carpathians") private String imageKey="mountains";
+ @Min(1) @Max(100) private int capacity=12;
+ private boolean published;
+ private boolean demo;
+ public String getDescription() { return description; }
+ public void setDescription(String value) { description=value; }
+ public String getCategory() { return category; }
+ public void setCategory(String value) { category=value; }
+ public String getImageKey() { return imageKey; }
+ public void setImageKey(String value) { imageKey=value; }
+ public int getCapacity() { return capacity; }
+ public void setCapacity(int value) { capacity=value; }
+ public boolean isPublished() { return published; }
+ public void setPublished(boolean value) { published=value; }
+ public boolean isDemo() { return demo; }
+ public void setDemo(boolean value) { demo=value; }
  public Tour() {}
  public Tour(int id, String name, BigDecimal price, LocalDate startDate, LocalDate endDate, int resortId) { this.id = id; this.name = name; this.price = price; this.startDate = startDate; this.endDate = endDate; this.resortId = resortId; }
- public Tour(Tour other) { this(other.id, other.name, other.price, other.startDate, other.endDate, other.resortId); }
+ public Tour(Tour other) { this(other.id, other.name, other.price, other.startDate, other.endDate, other.resortId); description=other.description;category=other.category;imageKey=other.imageKey;capacity=other.capacity;published=other.published;demo=other.demo; }
  public int getId() { return id; }
  public void setId(int value) { this.id = value; }
  public String getName() { return name; }

@@ -7,3 +7,4 @@ LOCAL-ACCESS.txt
 demo/.mvn
 demo/mvnw*
 verification.json
+public-verification.json

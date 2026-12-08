@@ -34,37 +34,37 @@ function Token([string]$Html) {
     return [System.Net.WebUtility]::HtmlDecode($match.Groups[1].Value)
 }
 function PostForm([string]$Section,[string]$Action,[hashtable]$Data) {
-    $page = Request GET "/$Section"
+    $page = Request GET "/admin/$Section"
     $Data['_csrf'] = Token $page.Html
-    return Request POST "/$Section/$Action" $Data
+    return Request POST "/admin/$Section/$Action" $Data
 }
 function FindId([string]$Section,[string]$Keyword) {
-    $page = Request GET "/$Section/search?keyword=$([Uri]::EscapeDataString($Keyword))"
+    $page = Request GET "/admin/$Section/search?keyword=$([Uri]::EscapeDataString($Keyword))"
     Check "$Section search HTTP 200" ($page.Status -eq 200)
-    $match = [regex]::Match($page.Html, "href=`"/$Section\?edit=(\d+)`"")
+    $match = [regex]::Match($page.Html, "href=`"/admin/$Section\?edit=(\d+)`"")
     if (-not $match.Success) { throw "Test record not found in $Section" }
     return [int]$match.Groups[1].Value
 }
 try {
     $page = Request GET '/actuator/health'
     Check 'application health UP' ($page.Status -eq 200 -and $page.Html.Contains('UP'))
-    $page = Request GET '/bookings'
+    $page = Request GET '/admin/bookings'
     Check 'anonymous bookings access blocked' ($page.Status -eq 302)
     $login = Request GET '/login'
     Check 'login page renders' ($login.Status -eq 200)
     $response = Request POST '/login' @{username=$settings.APP_ADMIN_USER;password=$settings.APP_ADMIN_PASSWORD;_csrf=(Token $login.Html)}
-    Check 'administrator login succeeds' ($response.Status -eq 302 -and $response.Location.EndsWith('/resorts'))
+    Check 'administrator login succeeds' ($response.Status -eq 302 -and $response.Location.EndsWith('/admin/resorts'))
     foreach($section in @('resorts','services','tours','bookings')) {
-        $page = Request GET "/$section"
+        $page = Request GET "/admin/$section"
         Check "$section page renders and has CSRF" ($page.Status -eq 200 -and $page.Html.Contains('name="_csrf"'))
     }
-    $response = Request POST '/resorts/delete' @{id='999999'}
+    $response = Request POST '/admin/resorts/delete' @{id='999999'}
     Check 'POST without CSRF is forbidden' ($response.Status -eq 403)
     $response = PostForm resorts add @{name=$tag;location='Україна';type='Гірський';rating='4.5'}
     Check 'resort created' ($response.Status -eq 302)
     $r = FindId resorts $tag
     $created.Add(@{Section='resorts';Id=$r})
-    $page = Request GET '/resorts'
+    $page = Request GET '/admin/resorts'
     Check 'success flash message displayed' ($page.Html.Contains('Запис додано'))
     $response = PostForm resorts update @{id=$r;name=$tag;location='Карпати';type='Гірський';rating='4.5'}
     Check 'resort updated' ($response.Status -eq 302)
@@ -89,7 +89,7 @@ try {
     $response = PostForm bookings update @{id=$b;touristName=$tag;contactInfo='verify@example.test';tourId=$t;status='CONFIRMED'}
     Check 'booking updated' ($response.Status -eq 302)
     foreach($section in @('resorts','services','tours','bookings')) {
-        $page = Request GET "/$section/search?keyword=$tag"
+        $page = Request GET "/admin/$section/search?keyword=$tag"
         Check "$section nonempty table renders" ($page.Status -eq 200 -and $page.Html.Contains($tag))
     }
     $response = PostForm resorts delete @{id=$r}
@@ -105,7 +105,7 @@ try {
     $response = PostForm services add @{name=$tag;description='test';resortId='2147483647'}
     Check 'nonexistent parent rejected' ($response.Status -eq 404)
     $page = Request GET '/'
-    Check 'home redirects to resorts' ($page.Status -eq 302 -and $page.Location.EndsWith('/resorts'))
+    Check 'public home renders' ($page.Status -eq 200)
 } finally {
     for($i=$created.Count-1;$i -ge 0;$i--) {
         $entry=$created[$i]
